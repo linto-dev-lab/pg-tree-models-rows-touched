@@ -20,6 +20,10 @@ Counts, not speed: pages touched in shared buffers (`EXPLAIN (ANALYZE, BUFFERS)`
 
 The first run (`results/53067814612`) used the common delete-and-insert procedure, which also rewrites pairs with ancestors shared by the old and new place. `move_changed_pairs_only` was added afterwards to count only the pairs that really change. The criteria above did not change.
 
+## What did not meet the criteria
+
+Reading names through the closure table for 1,111 folders: 715 pages in seven jobs and 2,781 in one. The planner's row estimate came from a different sample and it chose a nested loop instead of a hash join. This number is not reported. Every other page count was identical in all eight jobs.
+
 ## Run it
 
 `./run.sh > result.json` (Docker and Python 3). On GitHub: run the `measure` workflow.
