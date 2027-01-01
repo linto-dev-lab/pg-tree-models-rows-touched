@@ -21,4 +21,13 @@ WITH RECURSIVE t AS (SELECT id a, id d, 0 dp FROM folder
   UNION ALL SELECT f.parent_id, t.d, t.dp+1 FROM t JOIN folder f ON f.id=t.a WHERE f.parent_id IS NOT NULL)
 SELECT * FROM t;
 CREATE INDEX closure_desc ON closure(descendant, ancestor);
+-- Nested sets. Siblings are ordered by id. r = position in depth-first order, lv = depth (root 0), size = nodes in the subtree.
+CREATE TABLE folder_nested (id int PRIMARY KEY, lft int NOT NULL, rgt int NOT NULL, name text NOT NULL);
+INSERT INTO folder_nested
+WITH RECURSIVE t AS (SELECT id, ARRAY[id] AS p, 0 AS lv FROM folder WHERE parent_id IS NULL
+  UNION ALL SELECT f.id, t.p||f.id, t.lv+1 FROM folder f JOIN t ON f.parent_id=t.id),
+ o AS (SELECT id, lv, row_number() OVER (ORDER BY p) AS r FROM t),
+ s AS (SELECT ancestor AS id, count(*) AS size FROM closure GROUP BY ancestor)
+SELECT id, 2*r-1-lv, 2*r-1-lv+2*size-1, name FROM o JOIN s USING (id) JOIN folder USING (id) ORDER BY id;
+CREATE INDEX folder_nested_lft ON folder_nested(lft) INCLUDE (rgt, id);
 VACUUM (ANALYZE);

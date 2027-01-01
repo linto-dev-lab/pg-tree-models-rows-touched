@@ -1,10 +1,11 @@
-# How many pages and rows do three tree models touch in PostgreSQL?
+# How many pages and rows do tree models touch in PostgreSQL?
 
-Compares three ways to store the same tree of 111,111 folders (10 children per folder, 5 levels below the root):
+Compares four ways to store the same tree of 111,111 folders (10 children per folder, 5 levels below the root):
 
 - **adjacency list**: each row keeps its parent id, read with `WITH RECURSIVE`
 - **path enumeration**: each row keeps the ids from the root as text, read with a prefix `LIKE`
 - **closure table**: one row per ancestor and descendant pair, including itself
+- **nested sets** (added for the third run): each row keeps two numbers; a folder's descendants have numbers between them
 
 ## What is measured
 
@@ -19,6 +20,8 @@ Counts, not speed: pages touched in shared buffers (`EXPLAIN (ANALYZE, BUFFERS)`
 ## Added after the first run
 
 The first run (`results/53067814612`) used the common delete-and-insert procedure, which also rewrites pairs with ancestors shared by the old and new place. `move_changed_pairs_only` was added afterwards to count only the pairs that really change. The criteria above did not change.
+
+Before the third run, nested sets, the rows written when one folder is added, and a third concurrent case (lock the root row, then check, then move) were added. Same criteria. The locked case counts as working only if all three folders stay reachable from the root in every job.
 
 ## What did not meet the criteria
 
