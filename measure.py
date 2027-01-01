@@ -1,0 +1,89 @@
+"""Count pages read and rows written by three ways to store a tree in PostgreSQL."""
+import json, platform, subprocess, sys, threading
+
+C = "treelab"
+
+def psql(sql, *args):
+    r = subprocess.run(["docker", "exec", "-i", C, "psql", "-U", "postgres", "-qAt", "-v", "ON_ERROR_STOP=1", *args],
+                       input=sql, capture_output=True, text=True)
+    return r.stdout.strip(), r.stderr.strip()
+
+def q(sql):
+    out, err = psql(sql)
+    if err: sys.exit(err)
+    return out
+
+def explain(sql):
+    q(sql)  # warm up
+    plan = json.loads(q(f"EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) {sql}"))[0]["Plan"]
+    nodes = []
+    def walk(n):
+        nodes.append([n["Node Type"], n.get("Index Name") or n.get("Relation Name"), n["Plan Rows"], n["Actual Rows"], n["Actual Loops"]])
+        for c in n.get("Plans", []): walk(c)
+    walk(plan)
+    return {"pages": plan["Shared Hit Blocks"] + plan["Shared Read Blocks"], "rows": plan["Actual Rows"], "nodes": nodes}
+
+def down(x, cols): 
+    a, b = ("id", "f.id") if cols == "id" else ("id, name", "f.id, f.name")
+    return f"WITH RECURSIVE t AS (SELECT {a} FROM folder WHERE id={x} UNION ALL SELECT {b} FROM folder f JOIN t ON f.parent_id=t.id)"
+
+res = {"env": {"postgres": q("SELECT version()"), "machine": platform.machine()}}
+res["table_rows"] = dict(zip(["adjacency", "path", "closure"], map(int, q("SELECT (SELECT count(*) FROM folder),(SELECT count(*) FROM folder_path),(SELECT count(*) FROM closure)").split("|"))))
+res["bytes"] = {k: int(q(f"SELECT pg_total_relation_size('{t}')")) for k, t in [("adjacency", "folder"), ("path", "folder_path"), ("closure", "closure")]}
+
+res["subtree"] = {}
+for lv in (4, 3, 2, 1):
+    x = q(f"SELECT id FROM lv WHERE lv={lv} ORDER BY id LIMIT 1"); p = q(f"SELECT path FROM folder_path WHERE id={x}")
+    names = f"SELECT f.id, f.name FROM closure c JOIN folder f ON f.id=c.descendant WHERE c.ancestor={x}"
+    res["subtree"][f"level_{lv}"] = {
+        "count": {"adjacency": explain(down(x, "id") + " SELECT count(*) FROM t"),
+                  "path": explain(f"SELECT count(*) FROM folder_path WHERE path LIKE '{p}%'"),
+                  "closure": explain(f"SELECT count(*) FROM closure WHERE ancestor={x}")},
+        "names": {"adjacency": explain(down(x, "id, name") + " SELECT * FROM t"),
+                  "path": explain(f"SELECT id, name FROM folder_path WHERE path LIKE '{p}%'"),
+                  "closure": explain(names)}}
+
+x = q("SELECT id FROM lv WHERE lv=5 ORDER BY id LIMIT 1"); p = q(f"SELECT path FROM folder_path WHERE id={x}")
+res["ancestors"] = {
+    "adjacency": explain(f"WITH RECURSIVE t AS (SELECT id, parent_id, name FROM folder WHERE id={x} UNION ALL SELECT f.id, f.parent_id, f.name FROM folder f JOIN t ON f.id=t.parent_id) SELECT * FROM t"),
+    "closure": explain(f"SELECT f.id, f.name FROM closure c JOIN folder f ON f.id=c.ancestor WHERE c.descendant={x}")}
+
+# Move one level-2 folder under another level-1 folder, count rows, verify the copies, roll back.
+x = q("SELECT id FROM lv WHERE lv=2 ORDER BY id LIMIT 1")
+t = q(f"SELECT id FROM lv WHERE lv=1 AND id<>(SELECT parent_id FROM folder WHERE id={x}) ORDER BY id LIMIT 1")
+out, err = psql(f"""
+BEGIN;
+WITH w AS (UPDATE folder SET parent_id={t} WHERE id={x} RETURNING 1) SELECT 'adjacency_updated', count(*) FROM w;
+WITH o AS (SELECT path FROM folder_path WHERE id={x}), n AS (SELECT path FROM folder_path WHERE id={t}),
+ w AS (UPDATE folder_path f SET path = n.path || substr(f.path, length(o.path) - length('{x}/') + 1) FROM o, n WHERE f.path LIKE o.path || '%' RETURNING 1)
+ SELECT 'path_updated', count(*) FROM w;
+WITH w AS (DELETE FROM closure c USING closure s, closure a WHERE s.ancestor={x} AND a.descendant={x} AND a.ancestor<>{x}
+ AND c.descendant=s.descendant AND c.ancestor=a.ancestor RETURNING 1) SELECT 'closure_deleted', count(*) FROM w;
+WITH w AS (INSERT INTO closure SELECT p.ancestor, s.descendant, p.depth+s.depth+1 FROM closure p CROSS JOIN closure s
+ WHERE p.descendant={t} AND s.ancestor={x} RETURNING 1) SELECT 'closure_inserted', count(*) FROM w;
+WITH RECURSIVE t AS (SELECT id a, id d, 0 dp FROM folder UNION ALL SELECT f.parent_id, t.d, t.dp+1 FROM t JOIN folder f ON f.id=t.a WHERE f.parent_id IS NOT NULL)
+ SELECT 'closure_mismatch', (SELECT count(*) FROM (TABLE t EXCEPT TABLE closure) x)+(SELECT count(*) FROM (TABLE closure EXCEPT TABLE t) y);
+WITH RECURSIVE t AS (SELECT id, id||'/' AS path FROM folder WHERE parent_id IS NULL UNION ALL SELECT f.id, t.path||f.id||'/' FROM folder f JOIN t ON f.parent_id=t.id)
+ SELECT 'path_mismatch', count(*) FROM t JOIN folder_path p USING(id) WHERE p.path<>t.path;
+ROLLBACK;""")
+if err: sys.exit(err)
+res["move"] = {k: int(v) for k, v in (l.split("|") for l in out.splitlines())}
+
+# A chain of 1,000 nodes.
+res["chain_1000"] = {"closure_rows": int(q("WITH RECURSIVE f AS (SELECT g id, nullif(g-1,0) parent_id FROM generate_series(1,1000) g), t AS (SELECT id a, id d FROM f UNION ALL SELECT f.parent_id, t.d FROM t JOIN f ON f.id=t.a WHERE f.parent_id IS NOT NULL) SELECT count(*) FROM t"))}
+
+# Two sessions move two siblings under each other after both checked that no cycle would appear.
+q("CREATE TABLE s(id int PRIMARY KEY, parent_id int REFERENCES s(id)); INSERT INTO s VALUES (1,NULL),(2,1),(3,1)")
+def move(a, b, iso, errs):
+    _, e = psql(f"""BEGIN ISOLATION LEVEL {iso};
+WITH RECURSIVE t AS (SELECT id FROM s WHERE id={a} UNION ALL SELECT s.id FROM s JOIN t ON s.parent_id=t.id) SELECT 1/(CASE WHEN {b} IN (SELECT id FROM t) THEN 0 ELSE 1 END);
+SELECT pg_sleep(2); UPDATE s SET parent_id={b} WHERE id={a}; SELECT pg_sleep(1); COMMIT;""")
+    errs.append(e.splitlines()[0] if e else "")
+res["concurrent_moves"] = {}
+for iso in ("READ COMMITTED", "SERIALIZABLE"):
+    q("UPDATE s SET parent_id=1 WHERE id IN (2,3)"); errs = []
+    th = [threading.Thread(target=move, args=(*ab, iso, errs)) for ab in ((2, 3), (3, 2))]
+    [x.start() for x in th]; [x.join() for x in th]
+    res["concurrent_moves"][iso] = {"parents": q("SELECT json_object_agg(id, parent_id ORDER BY id) FROM s"), "errors": [e for e in errs if e],
+        "reachable_from_root": int(q("WITH RECURSIVE t AS (SELECT id FROM s WHERE parent_id IS NULL UNION ALL SELECT s.id FROM s JOIN t ON s.parent_id=t.id) SELECT count(*) FROM t"))}
+print(json.dumps(res, indent=1))

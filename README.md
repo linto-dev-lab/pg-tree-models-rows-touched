@@ -1,0 +1,28 @@
+# How many pages and rows do three tree models touch in PostgreSQL?
+
+Compares three ways to store the same tree of 111,111 folders (10 children per folder, 5 levels below the root):
+
+- **adjacency list**: each row keeps its parent id, read with `WITH RECURSIVE`
+- **path enumeration**: each row keeps the ids from the root as text, read with a prefix `LIKE`
+- **closure table**: one row per ancestor and descendant pair, including itself
+
+## What is measured
+
+Counts, not speed: pages touched in shared buffers (`EXPLAIN (ANALYZE, BUFFERS)`) when reading a subtree or the ancestors, and rows written when a folder with 1,111 folders (itself included) moves under another parent. After the move, both copies are rebuilt from the parent ids and compared. It also checks the closure row count of a 1,000-node chain, and what happens when two sessions move two siblings under each other.
+
+## Criteria, written before the published run
+
+- Row counts must be identical in all four jobs.
+- Page counts are reported only if all four jobs agree on the order of the models and differ by less than 10% for the same model.
+- Mismatch counts after the move must be 0.
+
+## Run it
+
+`./run.sh > result.json` (Docker and Python 3). On GitHub: run the `measure` workflow.
+
+## What this does not say
+
+- Nothing about latency or throughput. All pages are in memory.
+- The parent index covers the id (`INCLUDE (id)`), and the path column uses the `C` collation. Other indexes and collations change the page counts.
+- One tree shape. Deeper trees need more closure rows; wider trees need fewer.
+- PostgreSQL only.
