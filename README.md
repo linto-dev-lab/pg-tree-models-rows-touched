@@ -16,6 +16,10 @@ Counts, not speed: pages touched in shared buffers (`EXPLAIN (ANALYZE, BUFFERS)`
 - Page counts are reported only if all four jobs agree on the order of the models and differ by less than 10% for the same model.
 - Mismatch counts after the move must be 0.
 
+## Added after the first run
+
+The first run (`results/53067814612`) used the common delete-and-insert procedure, which also rewrites pairs with ancestors shared by the old and new place. `move_changed_pairs_only` was added afterwards to count only the pairs that really change. The criteria above did not change.
+
 ## Run it
 
 `./run.sh > result.json` (Docker and Python 3). On GitHub: run the `measure` workflow.

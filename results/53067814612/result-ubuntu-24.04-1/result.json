@@ -1,0 +1,925 @@
+{
+ "env": {
+  "postgres": "PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "machine": "x86_64"
+ },
+ "table_rows": {
+  "adjacency": 111111,
+  "path": 111111,
+  "closure": 654321
+ },
+ "bytes": {
+  "adjacency": 10870784,
+  "path": 17997824,
+  "closure": 64462848
+ },
+ "subtree": {
+  "level_4": {
+   "count": {
+    "adjacency": {
+     "pages": 37,
+     "rows": 1.0,
+     "nodes": [
+      [
+       "Aggregate",
+       null,
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Recursive Union",
+       null,
+       1001,
+       11.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "folder_pkey",
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Nested Loop",
+       null,
+       100,
+       5.0,
+       2
+      ],
+      [
+       "WorkTable Scan",
+       null,
+       10,
+       5.5,
+       2
+      ],
+      [
+       "Index Only Scan",
+       "folder_parent",
+       10,
+       0.91,
+       11
+      ],
+      [
+       "CTE Scan",
+       null,
+       1001,
+       11.0,
+       1
+      ]
+     ]
+    },
+    "path": {
+     "pages": 4,
+     "rows": 1.0,
+     "nodes": [
+      [
+       "Aggregate",
+       null,
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "folder_path_path",
+       11,
+       11.0,
+       1
+      ]
+     ]
+    },
+    "closure": {
+     "pages": 4,
+     "rows": 1.0,
+     "nodes": [
+      [
+       "Aggregate",
+       null,
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "closure_pkey",
+       25,
+       11.0,
+       1
+      ]
+     ]
+    }
+   },
+   "names": {
+    "adjacency": {
+     "pages": 46,
+     "rows": 11.0,
+     "nodes": [
+      [
+       "CTE Scan",
+       null,
+       1001,
+       11.0,
+       1
+      ],
+      [
+       "Recursive Union",
+       null,
+       1001,
+       11.0,
+       1
+      ],
+      [
+       "Index Scan",
+       "folder_pkey",
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Nested Loop",
+       null,
+       100,
+       5.0,
+       2
+      ],
+      [
+       "WorkTable Scan",
+       null,
+       10,
+       5.5,
+       2
+      ],
+      [
+       "Bitmap Heap Scan",
+       "folder",
+       10,
+       0.91,
+       11
+      ],
+      [
+       "Bitmap Index Scan",
+       "folder_parent",
+       10,
+       0.91,
+       11
+      ]
+     ]
+    },
+    "path": {
+     "pages": 14,
+     "rows": 11.0,
+     "nodes": [
+      [
+       "Index Scan",
+       "folder_path_path",
+       11,
+       11.0,
+       1
+      ]
+     ]
+    },
+    "closure": {
+     "pages": 37,
+     "rows": 11.0,
+     "nodes": [
+      [
+       "Nested Loop",
+       null,
+       25,
+       11.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "closure_pkey",
+       25,
+       11.0,
+       1
+      ],
+      [
+       "Index Scan",
+       "folder_pkey",
+       1,
+       1.0,
+       11
+      ]
+     ]
+    }
+   }
+  },
+  "level_3": {
+   "count": {
+    "adjacency": {
+     "pages": 337,
+     "rows": 1.0,
+     "nodes": [
+      [
+       "Aggregate",
+       null,
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Recursive Union",
+       null,
+       1001,
+       111.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "folder_pkey",
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Nested Loop",
+       null,
+       100,
+       36.67,
+       3
+      ],
+      [
+       "WorkTable Scan",
+       null,
+       10,
+       37.0,
+       3
+      ],
+      [
+       "Index Only Scan",
+       "folder_parent",
+       10,
+       0.99,
+       111
+      ],
+      [
+       "CTE Scan",
+       null,
+       1001,
+       111.0,
+       1
+      ]
+     ]
+    },
+    "path": {
+     "pages": 5,
+     "rows": 1.0,
+     "nodes": [
+      [
+       "Aggregate",
+       null,
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "folder_path_path",
+       11,
+       111.0,
+       1
+      ]
+     ]
+    },
+    "closure": {
+     "pages": 4,
+     "rows": 1.0,
+     "nodes": [
+      [
+       "Aggregate",
+       null,
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "closure_pkey",
+       25,
+       111.0,
+       1
+      ]
+     ]
+    }
+   },
+   "names": {
+    "adjacency": {
+     "pages": 445,
+     "rows": 111.0,
+     "nodes": [
+      [
+       "CTE Scan",
+       null,
+       1001,
+       111.0,
+       1
+      ],
+      [
+       "Recursive Union",
+       null,
+       1001,
+       111.0,
+       1
+      ],
+      [
+       "Index Scan",
+       "folder_pkey",
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Nested Loop",
+       null,
+       100,
+       36.67,
+       3
+      ],
+      [
+       "WorkTable Scan",
+       null,
+       10,
+       37.0,
+       3
+      ],
+      [
+       "Bitmap Heap Scan",
+       "folder",
+       10,
+       0.99,
+       111
+      ],
+      [
+       "Bitmap Index Scan",
+       "folder_parent",
+       10,
+       0.99,
+       111
+      ]
+     ]
+    },
+    "path": {
+     "pages": 113,
+     "rows": 111.0,
+     "nodes": [
+      [
+       "Index Scan",
+       "folder_path_path",
+       11,
+       111.0,
+       1
+      ]
+     ]
+    },
+    "closure": {
+     "pages": 331,
+     "rows": 111.0,
+     "nodes": [
+      [
+       "Nested Loop",
+       null,
+       25,
+       111.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "closure_pkey",
+       25,
+       111.0,
+       1
+      ],
+      [
+       "Index Scan",
+       "folder_pkey",
+       1,
+       1.0,
+       111
+      ]
+     ]
+    }
+   }
+  },
+  "level_2": {
+   "count": {
+    "adjacency": {
+     "pages": 3342,
+     "rows": 1.0,
+     "nodes": [
+      [
+       "Aggregate",
+       null,
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Recursive Union",
+       null,
+       1001,
+       1111.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "folder_pkey",
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Nested Loop",
+       null,
+       100,
+       277.5,
+       4
+      ],
+      [
+       "WorkTable Scan",
+       null,
+       10,
+       277.75,
+       4
+      ],
+      [
+       "Index Only Scan",
+       "folder_parent",
+       10,
+       1.0,
+       1111
+      ],
+      [
+       "CTE Scan",
+       null,
+       1001,
+       1111.0,
+       1
+      ]
+     ]
+    },
+    "path": {
+     "pages": 11,
+     "rows": 1.0,
+     "nodes": [
+      [
+       "Aggregate",
+       null,
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "folder_path_path",
+       1122,
+       1111.0,
+       1
+      ]
+     ]
+    },
+    "closure": {
+     "pages": 7,
+     "rows": 1.0,
+     "nodes": [
+      [
+       "Aggregate",
+       null,
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "closure_pkey",
+       981,
+       1111.0,
+       1
+      ]
+     ]
+    }
+   },
+   "names": {
+    "adjacency": {
+     "pages": 4440,
+     "rows": 1111.0,
+     "nodes": [
+      [
+       "CTE Scan",
+       null,
+       1001,
+       1111.0,
+       1
+      ],
+      [
+       "Recursive Union",
+       null,
+       1001,
+       1111.0,
+       1
+      ],
+      [
+       "Index Scan",
+       "folder_pkey",
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Nested Loop",
+       null,
+       100,
+       277.5,
+       4
+      ],
+      [
+       "WorkTable Scan",
+       null,
+       10,
+       277.75,
+       4
+      ],
+      [
+       "Bitmap Heap Scan",
+       "folder",
+       10,
+       1.0,
+       1111
+      ],
+      [
+       "Bitmap Index Scan",
+       "folder_parent",
+       10,
+       1.0,
+       1111
+      ]
+     ]
+    },
+    "path": {
+     "pages": 1116,
+     "rows": 1111.0,
+     "nodes": [
+      [
+       "Index Scan",
+       "folder_path_path",
+       1122,
+       1111.0,
+       1
+      ]
+     ]
+    },
+    "closure": {
+     "pages": 715,
+     "rows": 1111.0,
+     "nodes": [
+      [
+       "Hash Join",
+       null,
+       968,
+       1111.0,
+       1
+      ],
+      [
+       "Seq Scan",
+       "folder",
+       111111,
+       111111.0,
+       1
+      ],
+      [
+       "Hash",
+       null,
+       981,
+       1111.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "closure_pkey",
+       981,
+       1111.0,
+       1
+      ]
+     ]
+    }
+   }
+  },
+  "level_1": {
+   "count": {
+    "adjacency": {
+     "pages": 33371,
+     "rows": 1.0,
+     "nodes": [
+      [
+       "Aggregate",
+       null,
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Recursive Union",
+       null,
+       1001,
+       11111.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "folder_pkey",
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Nested Loop",
+       null,
+       100,
+       2222.0,
+       5
+      ],
+      [
+       "WorkTable Scan",
+       null,
+       10,
+       2222.2,
+       5
+      ],
+      [
+       "Index Only Scan",
+       "folder_parent",
+       10,
+       1.0,
+       11111
+      ],
+      [
+       "CTE Scan",
+       null,
+       1001,
+       11111.0,
+       1
+      ]
+     ]
+    },
+    "path": {
+     "pages": 73,
+     "rows": 1.0,
+     "nodes": [
+      [
+       "Aggregate",
+       null,
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "folder_path_path",
+       10101,
+       11111.0,
+       1
+      ]
+     ]
+    },
+    "closure": {
+     "pages": 51,
+     "rows": 1.0,
+     "nodes": [
+      [
+       "Aggregate",
+       null,
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "closure_pkey",
+       10840,
+       11111.0,
+       1
+      ]
+     ]
+    }
+   },
+   "names": {
+    "adjacency": {
+     "pages": 44404,
+     "rows": 11111.0,
+     "nodes": [
+      [
+       "CTE Scan",
+       null,
+       1001,
+       11111.0,
+       1
+      ],
+      [
+       "Recursive Union",
+       null,
+       1001,
+       11111.0,
+       1
+      ],
+      [
+       "Index Scan",
+       "folder_pkey",
+       1,
+       1.0,
+       1
+      ],
+      [
+       "Nested Loop",
+       null,
+       100,
+       2222.0,
+       5
+      ],
+      [
+       "WorkTable Scan",
+       null,
+       10,
+       2222.2,
+       5
+      ],
+      [
+       "Bitmap Heap Scan",
+       "folder",
+       10,
+       1.0,
+       11111
+      ],
+      [
+       "Bitmap Index Scan",
+       "folder_parent",
+       10,
+       1.0,
+       11111
+      ]
+     ]
+    },
+    "path": {
+     "pages": 1198,
+     "rows": 11111.0,
+     "nodes": [
+      [
+       "Bitmap Heap Scan",
+       "folder_path",
+       10101,
+       11111.0,
+       1
+      ],
+      [
+       "Bitmap Index Scan",
+       "folder_path_path",
+       10002,
+       11111.0,
+       1
+      ]
+     ]
+    },
+    "closure": {
+     "pages": 759,
+     "rows": 11111.0,
+     "nodes": [
+      [
+       "Hash Join",
+       null,
+       10698,
+       11111.0,
+       1
+      ],
+      [
+       "Seq Scan",
+       "folder",
+       111111,
+       111111.0,
+       1
+      ],
+      [
+       "Hash",
+       null,
+       10840,
+       11111.0,
+       1
+      ],
+      [
+       "Index Only Scan",
+       "closure_pkey",
+       10840,
+       11111.0,
+       1
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "ancestors": {
+  "adjacency": {
+   "pages": 18,
+   "rows": 6.0,
+   "nodes": [
+    [
+     "CTE Scan",
+     null,
+     101,
+     6.0,
+     1
+    ],
+    [
+     "Recursive Union",
+     null,
+     101,
+     6.0,
+     1
+    ],
+    [
+     "Index Scan",
+     "folder_pkey",
+     1,
+     1.0,
+     1
+    ],
+    [
+     "Nested Loop",
+     null,
+     10,
+     0.83,
+     6
+    ],
+    [
+     "WorkTable Scan",
+     null,
+     10,
+     1.0,
+     6
+    ],
+    [
+     "Index Scan",
+     "folder_pkey",
+     1,
+     0.83,
+     6
+    ]
+   ]
+  },
+  "closure": {
+   "pages": 21,
+   "rows": 6.0,
+   "nodes": [
+    [
+     "Nested Loop",
+     null,
+     6,
+     6.0,
+     1
+    ],
+    [
+     "Index Only Scan",
+     "closure_desc",
+     6,
+     6.0,
+     1
+    ],
+    [
+     "Index Scan",
+     "folder_pkey",
+     1,
+     1.0,
+     6
+    ]
+   ]
+  }
+ },
+ "move": {
+  "adjacency_updated": 1,
+  "path_updated": 1111,
+  "closure_deleted": 2222,
+  "closure_inserted": 2222,
+  "closure_mismatch": 0,
+  "path_mismatch": 0
+ },
+ "chain_1000": {
+  "closure_rows": 500500
+ },
+ "concurrent_moves": {
+  "READ COMMITTED": {
+   "parents": "{ \"1\" : null, \"2\" : 3, \"3\" : 2 }",
+   "errors": [],
+   "reachable_from_root": 1
+  },
+  "SERIALIZABLE": {
+   "parents": "{ \"1\" : null, \"2\" : 1, \"3\" : 2 }",
+   "errors": [
+    "ERROR:  could not serialize access due to read/write dependencies among transactions"
+   ],
+   "reachable_from_root": 3
+  }
+ }
+}

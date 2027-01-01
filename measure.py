@@ -69,6 +69,22 @@ ROLLBACK;""")
 if err: sys.exit(err)
 res["move"] = {k: int(v) for k, v in (l.split("|") for l in out.splitlines())}
 
+# The same move, but pairs with ancestors shared by the old and new place are left alone (the depth does not change here).
+out, err = psql(f"""
+BEGIN;
+UPDATE folder SET parent_id={t} WHERE id={x};
+CREATE TEMP TABLE olda AS SELECT ancestor, depth FROM closure WHERE descendant={x} AND ancestor<>{x};
+CREATE TEMP TABLE newa AS SELECT ancestor, depth+1 AS depth FROM closure WHERE descendant={t};
+WITH w AS (DELETE FROM closure c USING closure s, (TABLE olda EXCEPT TABLE newa) a WHERE s.ancestor={x}
+ AND c.descendant=s.descendant AND c.ancestor=a.ancestor RETURNING 1) SELECT 'closure_deleted', count(*) FROM w;
+WITH w AS (INSERT INTO closure SELECT a.ancestor, s.descendant, a.depth+s.depth FROM (TABLE newa EXCEPT TABLE olda) a CROSS JOIN closure s
+ WHERE s.ancestor={x} RETURNING 1) SELECT 'closure_inserted', count(*) FROM w;
+WITH RECURSIVE t AS (SELECT id a, id d, 0 dp FROM folder UNION ALL SELECT f.parent_id, t.d, t.dp+1 FROM t JOIN folder f ON f.id=t.a WHERE f.parent_id IS NOT NULL)
+ SELECT 'closure_mismatch', (SELECT count(*) FROM (TABLE t EXCEPT TABLE closure) x)+(SELECT count(*) FROM (TABLE closure EXCEPT TABLE t) y);
+ROLLBACK;""")
+if err: sys.exit(err)
+res["move_changed_pairs_only"] = {k: int(v) for k, v in (l.split("|") for l in out.splitlines())}
+
 # A chain of 1,000 nodes.
 res["chain_1000"] = {"closure_rows": int(q("WITH RECURSIVE f AS (SELECT g id, nullif(g-1,0) parent_id FROM generate_series(1,1000) g), t AS (SELECT id a, id d FROM f UNION ALL SELECT f.parent_id, t.d FROM t JOIN f ON f.id=t.a WHERE f.parent_id IS NOT NULL) SELECT count(*) FROM t"))}
 
